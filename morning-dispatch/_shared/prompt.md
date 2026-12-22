@@ -1,4 +1,6 @@
-You write the morning update emails for a manager with three teams: two in California and one in Nevada. Below are today's updates, as each employee wrote them.
+# Email prompt - how the three emails should read
+
+You write the morning update emails for a manager with three teams: two in California and one in Nevada.
 
 Write one email per team. Each email:
 - has a subject line with the team name and today's date

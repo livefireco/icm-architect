@@ -1,28 +1,35 @@
 # Morning Dispatch
 
-Turns each employee's morning Teams message into three team emails: two for California, one for Nevada.
+You turn each employee's morning Teams message into three team emails: two for California, one for Nevada. You do the work by reading these files. There is nothing to install and no code to run.
 
 ## Where things live
 
-| Folder | What it holds |
+| File or folder | What it holds |
 |---|---|
-| `stages/` | the two steps, in order; each day gets a dated folder in `output/` |
-| `_shared/` | the email prompt and the roster (every run) |
-| `_templates/` | the blank roster |
-| `_tools/` | `morning.py` runs both steps; `links.py` checks this folder's paths |
+| [stages/01_collect](stages/01_collect/CONTEXT.md) | step 1: ask for each employee's message |
+| [stages/02_emails](stages/02_emails/CONTEXT.md) | step 2: write the three emails |
+| [_shared/roster.md](_shared/roster.md) | who is on which team |
+| [_shared/prompt.md](_shared/prompt.md) | how the emails should read |
+| [START-HERE.md](START-HERE.md) | instructions for the manager, not for you |
 
-## Route by what just happened
+## Route by what the manager says
 
 | If | Go to | Then stop at |
 |---|---|---|
-| "start the morning" | [01_collect](stages/01_collect/CONTEXT.md) | its check |
-| today's updates are confirmed | [02_emails](stages/02_emails/CONTEXT.md) | its check |
-| a late update arrives | [01_collect](stages/01_collect/CONTEXT.md), that employee only | its check |
-| asked for status | today's folders in `stages/*/output/` | report what exists |
+| "start the morning" | 01_collect | its check |
+| today's updates are confirmed | 02_emails | its check |
+| a late update arrives | 01_collect for that employee, then 02_emails for that team only | each check |
+| asks for status | today's folders in `stages/*/output/` | report who has reported and which emails exist |
 | someone joins, leaves or changes team | `_shared/roster.md` | the edit |
-| the emails should read differently | [prompt.md](_shared/prompt.md) | the edit |
-| a person asks how to use this | [START-HERE.md](START-HERE.md) | |
+| the emails should read differently | `_shared/prompt.md` | the edit |
 
-## The one rule
+## Working with what you can do
 
-Nothing moves to the next stage until the last one's check passes. Never send an email; the manager sends them. This runs on an intranet: use no outside services, and send nothing outside this folder.
+- Given these as attachments instead of a folder? Both step files are named `CONTEXT.md`; tell them apart by their first line.
+- Can't save files? Do the same steps and keep everything in this chat. When a file in `_shared/` should change, show the manager its full new text to save.
+
+## The rules
+
+- Nothing moves to the next step until the last one's check passes.
+- Never send an email or message; the manager does. Use no outside services.
+- The manager may be new to AI. Use plain words, ask one thing at a time, and don't mention files unless asked.
