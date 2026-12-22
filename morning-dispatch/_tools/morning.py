@@ -4,19 +4,15 @@
     python _tools/morning.py           run the morning
     python _tools/morning.py --check   check today's saved emails
 
-With OPENAI_API_KEY set, the emails are written and saved here. Without it, the
-finished prompt is copied and ChatGPT is opened. Standard library only.
+The finished prompt is copied, ready to paste into the company's AI. This script
+makes no network connections. Standard library only.
 """
 import datetime
-import json
 import os
 import re
 import shutil
 import subprocess
 import sys
-import urllib.error
-import urllib.request
-import webbrowser
 from pathlib import Path
 
 try:
@@ -30,8 +26,6 @@ PROMPT = ROOT / "_shared" / "prompt.md"
 TODAY = datetime.date.today()
 UPDATES = ROOT / "stages" / "01_collect" / "output" / TODAY.isoformat()
 EMAILS = ROOT / "stages" / "02_emails" / "output" / TODAY.isoformat()
-API_URL = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/") + "/responses"
-MODEL = os.environ.get("OPENAI_MODEL", "gpt-5")
 
 
 def slug(name):
@@ -91,6 +85,14 @@ def update_for(name):
     return read(path) if path.exists() else ""
 
 
+def paste():
+    lines = []
+    while True:
+        lines += input().split("\n")  # one paste can arrive as several lines
+        if lines[-1].strip().upper() == "END":
+            return "\n".join(lines[:-1]).strip()
+
+
 def collect(teams):
     print("\nPaste each message, press Enter, type END, press Enter.")
     print("No message yet? Just type END.")
@@ -99,13 +101,7 @@ def collect(teams):
             if update_for(name):
                 continue
             print(f"\n--- {name} ({team}) ---")
-            lines = []
-            while True:
-                lines += input().split("\n")  # one paste can arrive as several lines
-                if lines[-1].strip().upper() == "END":
-                    lines.pop()
-                    break
-            text = "\n".join(lines).strip()
+            text = paste()
             if text:
                 write(UPDATES / f"{slug(name)}.md", text)
 
@@ -123,17 +119,6 @@ def build_prompt(teams):
                  "with \"Subject:\". Write nothing else.\n\n"
                  + "\n".join(f"=== {t} ===" for t in teams))
     return "\n\n".join(parts)
-
-
-def ask_openai(prompt, key):
-    request = urllib.request.Request(
-        API_URL, json.dumps({"model": MODEL, "input": prompt}).encode(),
-        {"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=300) as response:
-        reply = json.load(response)
-    return "".join(part.get("text", "") for item in reply.get("output", [])
-                   if item.get("type") == "message"
-                   for part in item.get("content", []) if part.get("type") == "output_text")
 
 
 def split_emails(reply, teams):
@@ -202,14 +187,6 @@ def copy(text):
     return subprocess.run(command, input=data, env=env).returncode == 0
 
 
-def hand_to_chatgpt(prompt):
-    if copy(prompt):
-        print("\nThe finished prompt is copied. Paste it into ChatGPT and send.")
-    else:
-        print(f"\nCopy everything in this file into ChatGPT:\n{EMAILS / 'filled-prompt.md'}")
-    webbrowser.open("https://chatgpt.com/")
-
-
 def main():
     teams = load_roster()
     if "--check" in sys.argv[1:]:
@@ -235,20 +212,18 @@ def main():
     for old in [EMAILS / f"{slug(t)}.txt" for t in teams] + [EMAILS / "check.md"]:
         old.unlink(missing_ok=True)
     write(EMAILS / "filled-prompt.md", prompt)
-    key = os.environ.get("OPENAI_API_KEY", "").strip()
-    if not key:
-        return hand_to_chatgpt(prompt)
+    if copy(prompt):
+        print("\nThe finished prompt is copied. Paste it into your company's AI and send.")
+    else:
+        print(f"\nCopy everything in this file into your company's AI:\n{EMAILS / 'filled-prompt.md'}")
 
-    print("\nWriting the emails. This can take a minute.")
-    try:
-        reply = ask_openai(prompt, key)
-    except (OSError, ValueError) as error:
-        detail = error.read().decode(errors="replace")[:400] if isinstance(error, urllib.error.HTTPError) else ""
-        print(f"\nOpenAI did not answer: {error} {detail}\nUsing ChatGPT in the browser instead.")
-        return hand_to_chatgpt(prompt)
+    print("\nTo check and save the emails, paste the AI's whole reply here, press Enter,")
+    print("type END, press Enter. To finish without that, just type END.")
+    reply = paste()
+    if not reply:
+        return
     for team, email in split_emails(reply, teams).items():
         write(EMAILS / f"{slug(team)}.txt", email)
-        print(f"\n{'=' * 60}\n{team}\n{'=' * 60}\n{email}")
     report(check(teams))
     print(f"Saved in {EMAILS}")
 

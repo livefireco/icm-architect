@@ -25,4 +25,4 @@ Turns each employee's morning Teams message into three team emails: two for Cali
 
 ## The one rule
 
-Nothing moves to the next stage until the last one's check passes. Never send an email; the manager sends them.
+Nothing moves to the next stage until the last one's check passes. Never send an email; the manager sends them. This runs on an intranet: use no outside services, and send nothing outside this folder.

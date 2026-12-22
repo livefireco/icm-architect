@@ -17,7 +17,7 @@ Do NOT load: earlier days' updates or emails.
 
 ## Outputs
 - `{team-name}.txt` -> `output/YYYY-MM-DD/` (lowercase, hyphens for spaces; first line is `Subject: ...`)
-- `filled-prompt.md` -> `output/YYYY-MM-DD/` (script runs only: exactly what ChatGPT was given)
+- `filled-prompt.md` -> `output/YYYY-MM-DD/` (script runs only: exactly what the AI was given)
 
 ## Check
-`_tools/morning.py --check` confirms that every team has an email, everyone on the team is named in it, and nobody from another team is named unless that team's own updates mention them. It writes `check.md`. When ChatGPT is used in the browser no email files are saved here, so the manager reads the emails there instead.
+`_tools/morning.py --check` confirms that every team has an email, everyone on the team is named in it, and nobody from another team is named unless that team's own updates mention them. It writes `check.md`. If the manager doesn't paste the AI's reply back into the script, no emails are saved here and the manager checks them in the AI's window instead.
