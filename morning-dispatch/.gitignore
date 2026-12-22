@@ -1,0 +1,5 @@
+# Employee names, whereabouts and emails stay on your computer.
+_shared/roster.md
+stages/*/output/*
+!stages/*/output/.gitkeep
+__pycache__/
